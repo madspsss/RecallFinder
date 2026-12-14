@@ -1,0 +1,6 @@
+@model int
+@* Coloured label for the recall class: 1 = most serious *@
+@{
+    var colour = Model switch { 1 => "bg-danger", 2 => "bg-warning text-dark", 3 => "bg-success", _ => "bg-secondary" };
+}
+<span class="badge @colour">Class @(Model == 0 ? "?" : Model.ToString())</span>

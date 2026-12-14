@@ -1,0 +1,22 @@
+@{
+    int? code = ViewBag.Code as int?;
+    ViewData["Title"] = code == 404 ? "Not found" : "Error";
+}
+
+@if (code == 404)
+{
+    <!-- Shown when a notice or finding id does not exist -->
+    <div class="alert alert-warning">
+        <h1 class="h4">Page not found</h1>
+        <p>The notice or finding you are looking for does not exist. It may have been deleted, or the link is wrong.</p>
+        <a asp-controller="Notices" asp-action="Index" class="btn btn-primary">Back to search</a>
+    </div>
+}
+else
+{
+    <div class="alert alert-danger">
+        <h1 class="h4">Something went wrong</h1>
+        <p>Please go back and try again.</p>
+        <a asp-controller="Notices" asp-action="Index" class="btn btn-primary">Back to search</a>
+    </div>
+}

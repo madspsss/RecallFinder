@@ -1,0 +1,61 @@
+@model Notice
+@{
+    ViewData["Title"] = Model.RecallNumber;
+}
+
+<a href="javascript:history.back()" class="d-inline-block mb-3">&larr; Back to results</a>
+
+<div class="card notice-card class-@Model.RecallClass mb-4">
+    <div class="card-body">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <h1 class="h3">@(Model.TradeName ?? Model.ProductCodeName)</h1>
+            <partial name="_RecallClassBadge" model="Model.RecallClass" />
+        </div>
+        <p class="text-muted">@Model.RecallNumber · @Model.FirmName</p>
+
+        <h2 class="h6 mt-3">Reason for recall</h2>
+        <p class="pre-wrap">@Model.RecallReason</p>
+
+        <h2 class="h6">Product description</h2>
+        <p class="pre-wrap">@Model.ProductDescription</p>
+
+        <!-- All other fields from the dataset -->
+        <dl class="row mb-0">
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.ProductCode)</dt>
+            <dd class="col-sm-9">@Model.ProductCode - @Model.ProductCodeName</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.RegulationNumber)</dt>
+            <dd class="col-sm-9">@Model.RegulationNumber</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.ClassificationDate)</dt>
+            <dd class="col-sm-9">@(Model.ClassificationDate?.ToString("dd MMM yyyy") ?? "Not recorded")</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.PostedDate)</dt>
+            <dd class="col-sm-9">@(Model.PostedDate?.ToString("dd MMM yyyy") ?? "Not recorded")</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.TerminationDate)</dt>
+            <dd class="col-sm-9">@(Model.TerminationDate?.ToString("dd MMM yyyy") ?? "Still open")</dd>
+            <dt class="col-sm-3">@Html.DisplayNameFor(m => m.FeiNumber)</dt>
+            <dd class="col-sm-9">@(Model.FeiNumber?.ToString() ?? "Not recorded")</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="h5 mb-0">Findings for this notice</h2>
+    <a asp-controller="Findings" asp-action="Create" asp-route-noticeId="@Model.Id" class="btn btn-success">Add to findings</a>
+</div>
+
+@if (Model.Findings.Count == 0)
+{
+    <p class="text-muted">This notice has not been added to any risk review yet.</p>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var finding in Model.Findings.OrderByDescending(f => f.CreatedAt))
+        {
+            <li class="list-group-item">
+                <strong>@finding.ReviewName</strong>
+                <span class="text-muted small">· @finding.CreatedAt.ToString("dd MMM yyyy HH:mm")</span>
+                <div class="pre-wrap">@finding.Comment</div>
+            </li>
+        }
+    </ul>
+}

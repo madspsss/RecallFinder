@@ -1,0 +1,86 @@
+@model NoticeSearchViewModel
+@{
+    ViewData["Title"] = "Search Notices";
+}
+
+<h1 class="h3 mb-3">Search safety and recall notices</h1>
+
+<!-- Search form: sends the filters in the URL so results can be bookmarked -->
+<form method="get" asp-action="Index" class="card card-body mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label for="keyword" class="form-label">Keyword</label>
+            <input id="keyword" name="keyword" value="@Model.Keyword" class="form-control"
+                   placeholder="e.g. pump, battery, Medtronic, Z-0361-2016" maxlength="100" />
+        </div>
+        <div class="col-md-2">
+            <label for="recallClass" class="form-label">Recall class</label>
+            <select id="recallClass" name="recallClass" class="form-select">
+                <option value="">Any</option>
+                @for (int c = 1; c <= 3; c++)
+                {
+                    <option value="@c" selected="@(Model.RecallClass == c)">Class @c</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="productCode" class="form-label">Product type</label>
+            <select id="productCode" name="productCode" class="form-select">
+                <option value="">Any</option>
+                @foreach (var option in Model.ProductCodeOptions)
+                {
+                    <option value="@option.Value" selected="@(option.Value == Model.ProductCode)">@option.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-fill">Search</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        </div>
+    </div>
+</form>
+
+@if (!Model.HasSearched)
+{
+    <p class="text-muted">Enter a keyword or choose a filter to search the notices.</p>
+}
+else if (Model.TotalMatches == 0)
+{
+    <div class="alert alert-info">No notices match your search. Try a different keyword or remove a filter.</div>
+}
+else
+{
+    <!-- Result count -->
+    <p class="text-muted">
+        Found @Model.TotalMatches @(Model.TotalMatches == 1 ? "notice" : "notices").
+        @if (Model.TotalMatches > Model.Results.Count)
+        {
+            <span>Showing the newest @Model.Results.Count. Add more words or filters to narrow it down.</span>
+        }
+    </p>
+
+    <!-- Results list -->
+    @foreach (var notice in Model.Results)
+    {
+        <div class="card notice-card class-@notice.RecallClass mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <h2 class="h5 mb-1">
+                        <a asp-action="Details" asp-route-id="@notice.Id">@(notice.TradeName ?? notice.ProductCodeName)</a>
+                    </h2>
+                    <partial name="_RecallClassBadge" model="notice.RecallClass" />
+                </div>
+                <div class="small text-muted mb-2">
+                    @notice.RecallNumber · @notice.FirmName · @notice.ProductCodeName
+                    @if (notice.ClassificationDate.HasValue)
+                    {
+                        <span>· @notice.ClassificationDate.Value.ToString("dd MMM yyyy")</span>
+                    }
+                </div>
+                <p class="mb-2 clamp-2"><strong>Reason:</strong> @notice.RecallReason</p>
+                <a asp-action="Details" asp-route-id="@notice.Id" class="btn btn-sm btn-outline-primary">View</a>
+                <a asp-controller="Findings" asp-action="Create" asp-route-noticeId="@notice.Id" class="btn btn-sm btn-success">Add to findings</a>
+            </div>
+        </div>
+    }
+}
