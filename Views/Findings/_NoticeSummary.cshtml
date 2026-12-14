@@ -1,0 +1,12 @@
+@model Notice
+@* Short summary of the notice shown on the finding forms *@
+<div class="card notice-card class-@Model.RecallClass mb-3">
+    <div class="card-body py-2">
+        <div class="d-flex justify-content-between">
+            <strong>@(Model.TradeName ?? Model.ProductCodeName)</strong>
+            <partial name="_RecallClassBadge" model="Model.RecallClass" />
+        </div>
+        <div class="small text-muted">@Model.RecallNumber · @Model.FirmName</div>
+        <div class="small clamp-2">@Model.RecallReason</div>
+    </div>
+</div>

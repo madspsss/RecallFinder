@@ -1,0 +1,32 @@
+@model Finding
+@{
+    ViewData["Title"] = "Add to findings";
+    var notice = (Notice)ViewBag.Notice;
+}
+
+<h1 class="h3 mb-3">Add notice to findings</h1>
+
+<partial name="_NoticeSummary" model="notice" />
+
+<form asp-action="Create" method="post" class="card card-body">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="NoticeId" />
+
+    <div class="mb-3">
+        <label asp-for="ReviewName" class="form-label"></label>
+        <input asp-for="ReviewName" class="form-control" list="reviewNames" placeholder="e.g. Infusion pumps review 2026" />
+        <partial name="_ReviewNameList" model="(List<string>)ViewBag.ReviewNames" />
+        <span asp-validation-for="ReviewName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Comment" class="form-label"></label>
+        <textarea asp-for="Comment" class="form-control" rows="4" placeholder="Why is this notice relevant to the review?"></textarea>
+        <span asp-validation-for="Comment" class="text-danger"></span>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-success">Save finding</button>
+        <a asp-controller="Notices" asp-action="Details" asp-route-id="@notice.Id" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>

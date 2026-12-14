@@ -1,0 +1,24 @@
+@model Finding
+@{
+    ViewData["Title"] = "Delete finding";
+}
+
+<h1 class="h3 mb-3">Delete this finding?</h1>
+
+@if (Model.Notice != null)
+{
+    <partial name="_NoticeSummary" model="Model.Notice" />
+}
+
+<div class="card card-body mb-3">
+    <p class="mb-1"><strong>@Html.DisplayNameFor(m => m.ReviewName):</strong> @Model.ReviewName</p>
+    <p class="mb-0 pre-wrap"><strong>@Html.DisplayNameFor(m => m.Comment):</strong> @Model.Comment</p>
+</div>
+
+<p>The notice itself stays in the system. Only your finding and comment are removed.</p>
+
+<form asp-action="Delete" method="post" class="d-flex gap-2">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>

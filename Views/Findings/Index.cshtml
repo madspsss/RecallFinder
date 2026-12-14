@@ -1,0 +1,78 @@
+@model List<Finding>
+@{
+    ViewData["Title"] = "My Findings";
+    var review = ViewBag.Review as string;
+    var reviewNames = (List<string>)ViewBag.ReviewNames;
+}
+
+<h1 class="h3 mb-3">My findings</h1>
+
+<!-- Filter findings by risk review -->
+@if (reviewNames.Count > 0)
+{
+    <form method="get" asp-action="Index" class="row g-2 mb-4">
+        <div class="col-auto">
+            <select name="review" class="form-select" onchange="this.form.submit()">
+                <option value="">All reviews</option>
+                @foreach (var name in reviewNames)
+                {
+                    <option value="@name" selected="@(name == review)">@name</option>
+                }
+            </select>
+        </div>
+    </form>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">
+        No findings yet. <a asp-controller="Notices" asp-action="Index">Search the notices</a> and click <strong>Add to findings</strong>.
+    </div>
+}
+else
+{
+    <!-- One table per review -->
+    @foreach (var group in Model.GroupBy(f => f.ReviewName))
+    {
+        <h2 class="h5 mt-4">@group.Key <span class="badge bg-secondary">@group.Count()</span></h2>
+        <div class="table-responsive">
+            <table class="table table-bordered bg-white align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Notice</th>
+                        <th>Class</th>
+                        <th>Comment</th>
+                        <th>Saved</th>
+                        <th style="width: 140px"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var finding in group)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Notices" asp-action="Details" asp-route-id="@finding.NoticeId">
+                                    @(finding.Notice?.TradeName ?? finding.Notice?.ProductCodeName)
+                                </a>
+                                <div class="small text-muted">@finding.Notice?.RecallNumber · @finding.Notice?.FirmName</div>
+                            </td>
+                            <td><partial name="_RecallClassBadge" model="finding.Notice?.RecallClass ?? 0" /></td>
+                            <td class="pre-wrap">@finding.Comment</td>
+                            <td class="small">
+                                @finding.CreatedAt.ToString("dd MMM yyyy HH:mm")
+                                @if (finding.UpdatedAt.HasValue)
+                                {
+                                    <div class="text-muted">edited @finding.UpdatedAt.Value.ToString("dd MMM HH:mm")</div>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@finding.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                <a asp-action="Delete" asp-route-id="@finding.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+}

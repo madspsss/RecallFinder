@@ -1,0 +1,8 @@
+@model List<string>
+@* Suggests review names already used, so the same review is spelled the same way *@
+<datalist id="reviewNames">
+    @foreach (var name in Model)
+    {
+        <option value="@name"></option>
+    }
+</datalist>

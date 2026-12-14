@@ -1,0 +1,34 @@
+@model Finding
+@{
+    ViewData["Title"] = "Edit finding";
+}
+
+<h1 class="h3 mb-3">Edit finding</h1>
+
+@if (Model.Notice != null)
+{
+    <partial name="_NoticeSummary" model="Model.Notice" />
+}
+
+<form asp-action="Edit" method="post" class="card card-body">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="ReviewName" class="form-label"></label>
+        <input asp-for="ReviewName" class="form-control" list="reviewNames" />
+        <partial name="_ReviewNameList" model="(List<string>)ViewBag.ReviewNames" />
+        <span asp-validation-for="ReviewName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Comment" class="form-label"></label>
+        <textarea asp-for="Comment" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Comment" class="text-danger"></span>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
